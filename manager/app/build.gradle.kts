@@ -119,7 +119,7 @@ android {
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
         versionName = managerVersionName
-        applicationId = "com.kowx712.supermanager"
+        applicationId = "com.rem01gaming.disclosure"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
 
@@ -155,7 +155,7 @@ androidComponents {
 
 base {
     archivesName.set(
-        "KowSU_${managerVersionName}_${managerVersionCode}"
+        "Disclosure_${managerVersionName}_${managerVersionCode}"
     )
 }
 
