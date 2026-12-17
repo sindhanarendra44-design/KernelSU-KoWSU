@@ -44,7 +44,9 @@ interface SettingsRepository {
     suspend fun getAvcSpoofStatus(): String
     fun isAvcSpoofEnabled(): Boolean
     fun setAvcSpoofEnabled(enabled: Boolean): Boolean
-
+        suspend fun getSelinuxHideStatus(): String
+    fun isSelinuxHideEnabled(): Boolean
+    fun setSelinuxHideEnabled(enabled: Boolean): Boolean
     fun isDefaultUmountModules(): Boolean
     fun setDefaultUmountModules(enabled: Boolean): Boolean
 
