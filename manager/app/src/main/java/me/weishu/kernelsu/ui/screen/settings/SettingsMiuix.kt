@@ -483,7 +483,8 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenAbout,
                         )
-                    }                Card(
+                    }               
+                    Card(
                     modifier = Modifier
                         .padding(top = 12.dp)
                         .fillMaxWidth(),
