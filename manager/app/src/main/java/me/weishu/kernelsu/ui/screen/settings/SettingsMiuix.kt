@@ -400,7 +400,7 @@ fun SettingPagerMiuix(
                         tint = colorScheme.onBackground
                     )
                 },
-                enabled = uiState.selinuxHideStatus == "supported",
+                enabled = true,
                 checked = uiState.isSelinuxHideEnabled,
                 onCheckedChange = actions.onSetSelinuxHideEnabled
             )
