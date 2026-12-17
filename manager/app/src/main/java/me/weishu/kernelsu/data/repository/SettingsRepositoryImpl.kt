@@ -156,7 +156,10 @@ class SettingsRepositoryImpl : SettingsRepository {
     override fun isAvcSpoofEnabled(): Boolean = Natives.isAvcSpoofEnabled()
 
     override fun setAvcSpoofEnabled(enabled: Boolean): Boolean = Natives.setAvcSpoofEnabled(enabled)
-
+        override suspend fun getSelinuxHideStatus(): String = getFeatureStatus("selinux_hide")
+    override fun isSelinuxHideEnabled(): Boolean = Natives.isSelinuxHideEnabled()
+    override fun setSelinuxHideEnabled(enabled: Boolean): Boolean = Natives.setSelinuxHideEnabled(enabled)
+    
     override fun isDefaultUmountModules(): Boolean = Natives.isDefaultUmountModules()
 
     override fun setDefaultUmountModules(enabled: Boolean): Boolean = Natives.setDefaultUmountModules(enabled)
