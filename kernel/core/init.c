@@ -23,7 +23,7 @@
 #include "selinux/selinux.h"
 #include "hook/syscall_hook.h"
 #include "feature/adb_root.h"
-
+#include "feature/selinux_hide.h"
 #if defined(__x86_64__)
 #include <asm/cpufeature.h>
 #include <linux/version.h>
