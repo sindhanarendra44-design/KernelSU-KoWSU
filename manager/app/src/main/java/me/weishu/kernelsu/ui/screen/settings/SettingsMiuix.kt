@@ -181,29 +181,7 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenTheme
                         )
-             Card(
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .fillMaxWidth(),
-            ) {
-                ArrowPreference(
-                    title = "DEVELOPER",
-                    summary = "VARUN2468",
-                    startAction = {
-                        Icon(
-                            Icons.Rounded.DeveloperMode,
-                            modifier = Modifier.padding(end = 6.dp),
-                            contentDescription = "DEVELOPER",
-                            tint = colorScheme.onBackground
-                        )
-                    },
-                                        onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/modi1265"))
-                        context.startActivity(intent)
-                                        }
-                                        
-                )
-             }
+                  
                     }
                     
                     KsuIsValid {
@@ -505,7 +483,29 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenAbout,
                         )
+                    }                Card(
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .fillMaxWidth(),
+                ) {
+                    ArrowPreference(
+                        title = "DEVELOPER",
+                        summary = "VARUNxMODI",
+                        startAction = {
+                            Icon(
+                                Icons.Rounded.ContactPage,
+                                modifier = Modifier.padding(end = 6.dp),
+                                contentDescription = "DEVELOPER",
+                                tint = colorScheme.onBackground
+                            )
+                        },
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me"))
+                            context.startActivity(intent)
+                        }
+                    )
                     }
+                    
                     Spacer(Modifier.height(bottomInnerPadding))
                 }
             }
