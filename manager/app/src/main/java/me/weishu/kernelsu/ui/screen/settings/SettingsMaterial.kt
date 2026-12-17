@@ -60,6 +60,16 @@ import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.SendLogBottomSheet
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
 import me.weishu.kernelsu.ui.util.LocalSnackbarHost
+import android.content.Context
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 /**
  * @author weishu
@@ -75,6 +85,11 @@ fun SettingPagerMaterial(
     val snackBarHost = LocalSnackbarHost.current
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     var showBottomSheet by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+val lockPrefs = remember { context.getSharedPreferences("app_lock_prefs", Context.MODE_PRIVATE) }
+var isLockEnabled by remember { mutableStateOf(lockPrefs.getBoolean("lock_enabled", false)) }
+var isFingerprintEnabled by remember { mutableStateOf(lockPrefs.getBoolean("fingerprint_enabled", false)) }
+var showSetPasswordDialog by remember { mutableStateOf(false) }
 
     UninstallDialog(
         show = showUninstallDialog.value,
@@ -390,8 +405,93 @@ fun SettingPagerMaterial(
                             }
                                             )
                 },
-                    
-                                   {
+
+                        )
+        )
+
+        SegmentedColumn(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            content = buildList {
+                add {
+                    SegmentedSwitchItem(
+                        icon = Icons.Filled.Lock,
+                        title = "App Lock",
+                        summary = if (isLockEnabled) "Custom password is active" else "Set a custom password to lock the app",
+                        checked = isLockEnabled,
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                showSetPasswordDialog = true
+                            } else {
+                                isLockEnabled = false
+                                isFingerprintEnabled = false
+                                lockPrefs.edit()
+                                    .putBoolean("lock_enabled", false)
+                                    .putBoolean("fingerprint_enabled", false)
+                                    .remove("custom_password")
+                                    .apply()
+                            }
+                        }
+                    )
+                }
+                if (isLockEnabled) {
+                    add {
+                        SegmentedSwitchItem(
+                            icon = Icons.Filled.Fingerprint,
+                            title = "Fingerprint Unlock",
+                            summary = "Use fingerprint along with custom password",
+                            checked = isFingerprintEnabled,
+                            onCheckedChange = { enabled ->
+                                isFingerprintEnabled = enabled
+                                lockPrefs.edit().putBoolean("fingerprint_enabled", enabled).apply()
+                            }
+                        )
+                    }
+                }
+            }
+        )
+
+        if (showSetPasswordDialog) {
+            var newPassword by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { showSetPasswordDialog = false },
+                title = { Text("Create App Password") },
+                text = {
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it },
+                        label = { Text("Enter PIN or Password (min 4 chars)") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            if (newPassword.length >= 4) {
+                                lockPrefs.edit()
+                                    .putString("custom_password", newPassword)
+                                    .putBoolean("lock_enabled", true)
+                                    .apply()
+                                isLockEnabled = true
+                                showSetPasswordDialog = false
+                            }
+                        }
+                    ) {
+                        Text("Save")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSetPasswordDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+
+        SegmentedColumn(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            content = listOf(
+                {
                     SegmentedListItem(
                         onClick = { },
                         headlineContent = { Text("DEVELOPER") },
@@ -403,10 +503,10 @@ fun SettingPagerMaterial(
                             )
                         }
                     )
-                
-                    }
-                )
+                }
             )
+        )
+        
             Spacer(modifier = Modifier.height(8.dp))
 
             if (showBottomSheet) {
