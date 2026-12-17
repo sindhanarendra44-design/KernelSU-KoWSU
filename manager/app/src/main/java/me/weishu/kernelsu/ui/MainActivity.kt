@@ -116,8 +116,26 @@ import me.weishu.kernelsu.ui.webui.WebUIActivity
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
+import android.content.Context
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val intentState = MutableStateFlow(0)
 
@@ -175,6 +193,25 @@ class MainActivity : ComponentActivity() {
             ) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     val isFullFeatured = isManager && !Natives.requireNewKernel() && rootAvailable()
+                                    val context = LocalContext.current
+                val lockPrefs = remember { context.getSharedPreferences("app_lock_prefs", Context.MODE_PRIVATE) }
+                val isLockEnabled = lockPrefs.getBoolean("lock_enabled", false)
+                val isFingerprintEnabled = lockPrefs.getBoolean("fingerprint_enabled", false)
+                val savedPassword = lockPrefs.getString("custom_password", "") ?: ""
+                var isUnlocked by remember { mutableStateOf(!isLockEnabled) }
+
+                if (!isUnlocked) {
+                    CustomLockScreen(
+                        savedPassword = savedPassword,
+                        useFingerprint = isFingerprintEnabled,
+                        onUnlockSuccess = { isUnlocked = true },
+                        onTriggerFingerprint = {
+                            showFingerprintOnlyPrompt(onSuccess = { isUnlocked = true })
+                        }
+                    )
+                    return@KernelSUTheme
+                }
+                
                     LaunchedEffect(isFullFeatured) {
                         if (isFullFeatured) {
                             superUserViewModel.initializePreferences()
@@ -558,6 +595,98 @@ private fun ShortcutIntentHandler(
             }
 
             else -> return@LaunchedEffect
+        }
+    }
+}
+private fun FragmentActivity.showFingerprintOnlyPrompt(onSuccess: () -> Unit) {
+    val executor = ContextCompat.getMainExecutor(this)
+    val biometricPrompt = BiometricPrompt(
+        this,
+        executor,
+        object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                onSuccess()
+            }
+        }
+    )
+
+    val promptInfo = BiometricPrompt.PromptInfo.Builder()
+        .setTitle("Fingerprint Unlock")
+        .setSubtitle("Touch the fingerprint sensor")
+        .setNegativeButtonText("Use App Password")
+        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+        .build()
+
+    biometricPrompt.authenticate(promptInfo)
+}
+
+@Composable
+fun CustomLockScreen(
+    savedPassword: String,
+    useFingerprint: Boolean,
+    onUnlockSuccess: () -> Unit,
+    onTriggerFingerprint: () -> Unit
+) {
+    var inputPassword by remember { mutableStateOf("") }
+    var isError by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (useFingerprint) {
+            onTriggerFingerprint()
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "KernelSU Locked",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = inputPassword,
+            onValueChange = {
+                inputPassword = it
+                isError = false
+            },
+            label = { Text("Enter App Password") },
+            isError = isError,
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation()
+        )
+
+        if (isError) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = "Wrong password!", color = Color.Red)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                if (inputPassword == savedPassword) {
+                    onUnlockSuccess()
+                } else {
+                    isError = true
+                }
+            }
+        ) {
+            Text("Unlock")
+        }
+
+        if (useFingerprint) {
+            Spacer(modifier = Modifier.height(12.dp))
+            TextButton(onClick = onTriggerFingerprint) {
+                Text("Use Fingerprint")
+            }
         }
     }
 }
