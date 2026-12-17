@@ -1,4 +1,7 @@
 package me.weishu.kernelsu.ui.screen.settings
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -72,6 +75,8 @@ fun SettingPagerMiuix(
     actions: SettingsScreenActions,
     bottomInnerPadding: Dp,
 ) {
+        val context = LocalContext.current
+    
     val scrollBehavior = MiuixScrollBehavior()
     val enableBlur = LocalEnableBlur.current
     val backdrop = rememberBlurBackdrop(enableBlur)
@@ -192,7 +197,11 @@ fun SettingPagerMiuix(
                             tint = colorScheme.onBackground
                         )
                     },
-                    onClick = { }
+                                        onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/modi1265"))
+                        context.startActivity(intent)
+                                        }
+                                        
                 )
              }
                     }
