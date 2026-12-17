@@ -333,7 +333,8 @@ var showSetPasswordDialog by remember { mutableStateOf(false) }
                             icon = Icons.Filled.EditNote,
                             title = stringResource(id = R.string.settings_selinux_hide),
                             summary = selinuxHideSummary,
-                            enabled = uiState.selinuxHideStatus == "supported",
+                            enabled = true,
+                            
                             checked = uiState.isSelinuxHideEnabled,
                             onCheckedChange = actions.onSetSelinuxHideEnabled
                         )
