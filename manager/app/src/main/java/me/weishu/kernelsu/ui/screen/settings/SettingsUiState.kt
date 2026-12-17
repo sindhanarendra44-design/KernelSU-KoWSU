@@ -47,7 +47,10 @@ data class SettingsUiState(
     // Avc spoof
     val avcSpoofStatus: String = "",
     val isAvcSpoofEnabled: Boolean = true,
-
+        // SELinux Hide
+    val selinuxHideStatus: String = "",
+    val isSelinuxHideEnabled: Boolean = false,
+    
     // Umount Modules
     val isDefaultUmountModules: Boolean = false,
 
@@ -74,6 +77,7 @@ data class SettingsScreenActions(
     val onSetSulogEnabled: (Boolean) -> Unit,
     val onSetAdbRootEnabled: (Boolean) -> Unit,
     val onSetAvcSpoofEnabled: (Boolean) -> Unit,
+    val onSetSelinuxHideEnabled: (Boolean) -> Unit,
     val onSetDefaultUmountModules: (Boolean) -> Unit,
     val onSetEnableWebDebugging: (Boolean) -> Unit,
     val onSetAutoJailbreak: (Boolean) -> Unit,
