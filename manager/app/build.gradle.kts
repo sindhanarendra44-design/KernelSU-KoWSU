@@ -224,4 +224,7 @@ dependencies {
     implementation(libs.material.kolor)
 
     implementation(libs.appiconloader)
+implementation("androidx.biometric:biometric:1.1.0")
+
 }
+
