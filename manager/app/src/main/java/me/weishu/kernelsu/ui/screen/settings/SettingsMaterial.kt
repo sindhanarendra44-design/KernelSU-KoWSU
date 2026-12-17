@@ -401,7 +401,7 @@ fun SettingPagerMaterial(
                             )
                         }
                     )
-                },
+                
                     }
                 )
             )
