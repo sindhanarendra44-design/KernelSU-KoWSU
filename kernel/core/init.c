@@ -124,16 +124,18 @@ int __init kernelsu_init(void)
     ksu_feature_init();
     ksu_sulog_init();
     ksu_adb_root_init();
-    ksu_selinux_hide_init();
+    
     
     ksu_supercalls_init();
 
-    if (ksu_late_loaded) {
+        if (ksu_late_loaded) {
         pr_info("late load mode, skipping kprobe hooks\n");
 
         apply_kernelsu_rules();
+        ksu_selinux_hide_init();
         cache_sid();
         setup_ksu_cred();
+            
 
         // Grant current process (ksud late-load) root
         // with KSU SELinux domain before enforcing SELinux, so it
