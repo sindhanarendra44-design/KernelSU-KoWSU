@@ -388,7 +388,9 @@ fun SettingPagerMaterial(
                                     stringResource(id = R.string.about)
                                 )
                             }
-                        },
+                                            )
+                },
+                    
                                    {
                     SegmentedListItem(
                         onClick = { },
