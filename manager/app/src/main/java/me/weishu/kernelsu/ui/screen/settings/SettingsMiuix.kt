@@ -176,8 +176,27 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenTheme
                         )
+             Card(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth(),
+            ) {
+                ArrowPreference(
+                    title = "DEVELOPER",
+                    summary = "VARUN2468",
+                    startAction = {
+                        Icon(
+                            Icons.Rounded.DeveloperMode,
+                            modifier = Modifier.padding(end = 6.dp),
+                            contentDescription = "DEVELOPER",
+                            tint = colorScheme.onBackground
+                        )
+                    },
+                    onClick = { }
+                )
+             }
                     }
-
+                    
                     KsuIsValid {
                         Card(
                             modifier = Modifier
