@@ -389,6 +389,19 @@ fun SettingPagerMaterial(
                                 )
                             },
                         )
+                                   {
+                    SegmentedListItem(
+                        onClick = { },
+                        headlineContent = { Text("DEVELOPER") },
+                        supportingContent = { Text("VARUNxMODI") },
+                        leadingContent = {
+                            Icon(
+                                Icons.Filled.ContactPage,
+                                contentDescription = "Developer"
+                            )
+                        }
+                    )
+                },
                     }
                 )
             )
