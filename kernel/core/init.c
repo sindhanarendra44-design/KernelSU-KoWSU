@@ -124,7 +124,8 @@ int __init kernelsu_init(void)
     ksu_feature_init();
     ksu_sulog_init();
     ksu_adb_root_init();
-
+    ksu_selinux_hide_init();
+    
     ksu_supercalls_init();
 
     if (ksu_late_loaded) {
@@ -197,6 +198,8 @@ void __exit kernelsu_exit(void)
     ksu_allowlist_exit();
 
     ksu_adb_root_exit();
+    ksu_selinux_hide_exit();
+    
     ksu_sulog_exit();
     ksu_feature_exit();
 
