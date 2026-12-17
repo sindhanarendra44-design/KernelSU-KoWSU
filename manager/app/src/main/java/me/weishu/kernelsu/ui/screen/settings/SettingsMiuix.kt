@@ -33,6 +33,18 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RemoveCircle
 import androidx.compose.material.icons.rounded.RemoveModerator
 import androidx.compose.material.icons.rounded.Update
+import android.content.Context
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +88,11 @@ fun SettingPagerMiuix(
     bottomInnerPadding: Dp,
 ) {
         val context = LocalContext.current
+        val lockPrefs = remember { context.getSharedPreferences("app_lock_prefs", Context.MODE_PRIVATE) }
+    var isLockEnabled by remember { mutableStateOf(lockPrefs.getBoolean("lock_enabled", false)) }
+    var isFingerprintEnabled by remember { mutableStateOf(lockPrefs.getBoolean("fingerprint_enabled", false)) }
+    var showSetPasswordDialog by remember { mutableStateOf(false) }
+
     
     val scrollBehavior = MiuixScrollBehavior()
     val enableBlur = LocalEnableBlur.current
@@ -483,7 +500,98 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenAbout,
                         )
-                    }               
+                    }
+                                       Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        SwitchPreference(
+                            title = "App Lock",
+                            summary = if (isLockEnabled) "Custom password is active" else "Set a custom password to lock the app",
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Lock,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = "App Lock",
+                                    tint = colorScheme.onBackground
+                                )
+                            },
+                            checked = isLockEnabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    showSetPasswordDialog = true
+                                } else {
+                                    isLockEnabled = false
+                                    isFingerprintEnabled = false
+                                    lockPrefs.edit()
+                                        .putBoolean("lock_enabled", false)
+                                        .putBoolean("fingerprint_enabled", false)
+                                        .remove("custom_password")
+                                        .apply()
+                                }
+                            }
+                        )
+
+                        if (isLockEnabled) {
+                            SwitchPreference(
+                                title = "Fingerprint Unlock",
+                                summary = "Use fingerprint along with custom password",
+                                startAction = {
+                                    Icon(
+                                        Icons.Rounded.Fingerprint,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = "Fingerprint Unlock",
+                                        tint = colorScheme.onBackground
+                                    )
+                                },
+                                checked = isFingerprintEnabled,
+                                onCheckedChange = { enabled ->
+                                    isFingerprintEnabled = enabled
+                                    lockPrefs.edit().putBoolean("fingerprint_enabled", enabled).apply()
+                                }
+                            )
+                        }
+                    }
+
+                    if (showSetPasswordDialog) {
+                        var newPassword by remember { mutableStateOf("") }
+                        AlertDialog(
+                            onDismissRequest = { showSetPasswordDialog = false },
+                            title = { Text("Create App Password") },
+                            text = {
+                                OutlinedTextField(
+                                    value = newPassword,
+                                    onValueChange = { newPassword = it },
+                                    label = { Text("Enter PIN or Password (min 4 chars)") },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation()
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        if (newPassword.length >= 4) {
+                                            lockPrefs.edit()
+                                                .putString("custom_password", newPassword)
+                                                .putBoolean("lock_enabled", true)
+                                                .apply()
+                                            isLockEnabled = true
+                                            showSetPasswordDialog = false
+                                        }
+                                    }
+                                ) {
+                                    Text("Save")
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showSetPasswordDialog = false }) {
+                                    Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+                    
                     Card(
                     modifier = Modifier
                         .padding(top = 12.dp)
