@@ -323,6 +323,22 @@ var showSetPasswordDialog by remember { mutableStateOf(false) }
                                 onCheckedChange = actions.onSetAvcSpoofEnabled
                             )
                         },
+                                           {
+                        val selinuxHideSummary = when (uiState.selinuxHideStatus) {
+                            "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                            "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                            else -> stringResource(id = R.string.settings_selinux_hide_summary)
+                        }
+                        SegmentedSwitchItem(
+                            icon = Icons.Filled.EditNote,
+                            title = stringResource(id = R.string.settings_selinux_hide),
+                            summary = selinuxHideSummary,
+                            enabled = uiState.selinuxHideStatus == "supported",
+                            checked = uiState.isSelinuxHideEnabled,
+                            onCheckedChange = actions.onSetSelinuxHideEnabled
+                        )
+                                           }
+                                           
                     )
                 )
 
